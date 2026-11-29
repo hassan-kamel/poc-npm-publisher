@@ -1,0 +1,29 @@
+{
+  "name": "@hassan-kamel/poc-tokens",
+  "version": "1.0.0",
+  "description": "POC: private design tokens package published to GitHub Packages",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "repository": "https://github.com/hassan-kamel/poc-npm-publisher",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build"
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://npm.pkg.github.com"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
