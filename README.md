@@ -55,7 +55,8 @@ before anything is published.
    package test. A tag that does not build or test does not publish.
 5. **Resolve dist-tag.** `v1.1.0` publishes as `latest`; a tag containing a hyphen, such as
    `v1.2.0-rc.1`, publishes as `next`. Pre-release tags never move `latest`.
-6. **Publish in dependency order.** `npm publish --workspace` for each package, tokens first. The job
+6. **Publish in dependency order.** `npm publish --workspace` for each package, tokens first. A version
+   already on the registry is skipped, so a retried release finishes only what is missing. The job
    token is `GITHUB_TOKEN` with `packages: write`; no stored secret is involved.
 7. **Verify.** `npm view` reads each package version back from the registry, so a publish that
    silently landed with the wrong version fails the run.
@@ -67,8 +68,9 @@ every pull request.
 
 - The package version is the contract. Bump `version` in each package you release, commit, then push a
   matching tag. The tag name is a label; the version is what the registry stores.
-- Publishing the same version twice fails with `403 ... cannot publish over the previously published
-  versions`. That is deliberate: a published version is immutable. Bump and tag again.
+- A published version is immutable. The publish loop skips a version that already exists, so a
+  retried release publishes only what is missing; a manual `npm publish` of an existing version fails
+  with `403 ... cannot publish over the previously published versions`. Bump and tag again.
 - All three packages are published on every tag. If only one changed, bump only that one; the other
   two will fail the job on the duplicate version. Publish the changed package alone with the manual
   dispatch by editing the loop, or bump all three. The simple rule for this workspace is: one version

@@ -39,7 +39,12 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           for name in poc-tokens poc-hooks poc-components; do
-            npm publish --workspace "@hassan-kamel/$name" --tag "${{ steps.dist-tag.outputs.name }}"
+            version=$(node -p "require('./packages/${name#poc-}/package.json').version")
+            if npm view "@hassan-kamel/$name@$version" version >/dev/null 2>&1; then
+              echo "skip @hassan-kamel/$name@$version: already published"
+            else
+              npm publish --workspace "@hassan-kamel/$name" --tag "${{ steps.dist-tag.outputs.name }}"
+            fi
           done
 
       - name: Verify the published versions resolve
@@ -47,6 +52,6 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           for name in poc-tokens poc-hooks poc-components; do
-            version=$(npm pkg get version --workspace "@hassan-kamel/$name" | tr -d '"')
+            version=$(node -p "require('./packages/${name#poc-}/package.json').version")
             npm view "@hassan-kamel/$name@$version" version
           done
