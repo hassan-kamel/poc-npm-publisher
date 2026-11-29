@@ -1,13 +1,14 @@
-# Private npm packages on GitHub Packages
+# npm packages on GitHub Packages
 
 This repository is the publishing side of a proof of concept: a small design-system workspace whose
 packages are published to `https://npm.pkg.github.com` from this repository, and installed by a second
-private repository. It exists to answer one question with evidence: can GitHub Packages replace a
-self-hosted private npm registry for the Dsquares design system?
+repository. Both repositories and all three packages are public. It exists to answer one question with
+evidence: can GitHub Packages serve the Dsquares design system without a self-hosted npm registry?
 
-The answer it demonstrates is yes for the publishing path, and yes for consumption once the consumer
-authenticates with a classic personal access token. The details of that claim, and the limits, are
-below.
+The answer it demonstrates is yes, for public packages and for private ones, with different
+authentication costs. Public visibility removes the access-grant problem but not the token
+requirement; private visibility needs an access grant or a classic token. The details of both paths,
+and the limits, are below.
 
 ## The packages
 
@@ -19,6 +20,18 @@ below.
 
 The graph is intentional: `components` -> `hooks` -> `tokens`. Publishing in that order is what makes
 the registry installs resolve, and the release workflow enforces it.
+
+## Visibility
+
+The two repositories are public, and the three packages are set to public visibility. A package's
+visibility is changed on the package's own settings page, under **Danger Zone** -> **Change
+visibility**, not in the repository settings. There is no REST or GraphQL endpoint for it: the API can
+delete and restore packages and versions, but not change visibility. The change is also one-way,
+because GitHub does not allow a public package to become private again.
+
+Public packages are free: their storage and transfer do not count against the private-package quotas.
+They still require an access token to install, because the npm registry behind GitHub Packages does not
+serve anonymous requests.
 
 ## What each file is for
 
@@ -88,9 +101,11 @@ the packages are public or private. There are two ways to satisfy that:
 | Option | What it takes | When it works |
 |---|---|---|
 | Classic PAT in a repository secret | A classic token with `read:packages`, stored as a secret such as `PACKAGES_TOKEN`, exposed to npm as `NODE_AUTH_TOKEN` | Always, including from repositories on other accounts and from CI that is not a GitHub workflow |
-| `GITHUB_TOKEN` with the package grant | The consuming repository is added under the package's **Manage Actions access** with a read role | Only from GitHub Actions in that exact repository |
+| `GITHUB_TOKEN` with the package grant | The consuming repository is added under the package's **Manage Actions access** with a read role | GitHub Actions, for private packages, only after that grant |
 
-Fine-grained tokens cannot be used: the npm registry authenticates with classic tokens only.
+With public packages, any token that carries `read:packages` can read them, so the grant only matters
+for private packages. Fine-grained tokens cannot be used at all: the npm registry authenticates with
+classic tokens only.
 
 The grant route is the one that looks free and is the one that traps people. It is configured in the
 package settings page, not in the repository settings, and there is no API to create or read it. The
@@ -105,6 +120,8 @@ it as a selected-repository secret, and never commit it. The proof of concept te
 broader token while debugging; that is not the shape to copy.
 
 ## Limits worth knowing before adopting
+
+Public packages are free. The storage and transfer rows below apply to private packages.
 
 | Limit | Value |
 |---|---|
