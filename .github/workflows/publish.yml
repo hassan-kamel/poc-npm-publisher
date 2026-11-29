@@ -2,8 +2,7 @@ name: publish
 
 on:
   push:
-    tags:
-      - 'v*'
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +24,29 @@ jobs:
 
       - run: npm ci
       - run: npm run build
-      - run: npm publish
+      - run: npm test
+
+      - name: Resolve dist-tag
+        id: dist-tag
+        run: |
+          case "$GITHUB_REF_NAME" in
+            *-*) echo "name=next" >> "$GITHUB_OUTPUT" ;;
+            *) echo "name=latest" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: Publish packages in dependency order
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for name in poc-tokens poc-hooks poc-components; do
+            npm publish --workspace "@hassan-kamel/$name" --tag "${{ steps.dist-tag.outputs.name }}"
+          done
+
+      - name: Verify the published versions resolve
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for name in poc-tokens poc-hooks poc-components; do
+            version=$(npm pkg get version --workspace "@hassan-kamel/$name" | tr -d '"')
+            npm view "@hassan-kamel/$name@$version" version
+          done

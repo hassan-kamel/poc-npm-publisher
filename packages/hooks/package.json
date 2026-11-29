@@ -1,0 +1,40 @@
+{
+  "name": "@hassan-kamel/poc-hooks",
+  "version": "1.1.0",
+  "description": "React hooks over the design tokens for the GitHub Packages proof of concept",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test test/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hassan-kamel/poc-npm-publisher.git",
+    "directory": "packages/hooks"
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@hassan-kamel/poc-tokens": "^1.1.0"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
